@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8Back Burgers · Feedback & Rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#171009;
+    --bg-2:#1f1610;
+    --surface:#251b14;
+    --surface-2:#2e2118;
+    --line:#3d2e21;
+    --mustard:#e8a93b;
+    --mustard-dim:#8a692a;
+    --chili:#d8432e;
+    --lettuce:#8fae6b;
+    --text:#f5efe4;
+    --text-dim:#b7a996;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -10%, rgba(232,169,59,0.16), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:36px 16px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:440px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .brand-mark{
+    font-family:'Anton', sans-serif;
+    font-size:30px;
+    color:var(--mustard);
+    letter-spacing:1px;
+    line-height:1;
+    text-shadow:0 0 18px rgba(232,169,59,0.45);
+  }
+  .brand-name{
+    font-family:'Anton', sans-serif;
+    font-size:15px;
+    letter-spacing:3px;
+    color:var(--text);
+    text-transform:uppercase;
+  }
+  .brand-name span{color:var(--chili);}
+
+  /* grill-mark progress */
+  .progress{
+    display:flex;
+    gap:6px;
+    margin-bottom:22px;
+    padding:0 4px;
+  }
+  .progress .seg{
+    flex:1;
+    height:6px;
+    border-radius:4px;
+    background:var(--surface-2);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress .seg::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(115deg, var(--chili) 0 6px, var(--mustard) 6px 12px);
+    transform:translateX(-100%);
+    transition:transform .5s ease;
+  }
+  .progress .seg.done::after,
+  .progress .seg.active::after{transform:translateX(0);}
+  .progress .seg.active::after{opacity:.55;}
+
+  .card{
+    background:linear-gradient(180deg, var(--surface), var(--surface-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 24px 26px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.7);
+  }
+  .step{display:none;}
+  .step.active{display:block; animation:rise .45s ease;}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--mustard);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size:26px;
+    line-height:1.15;
+    letter-spacing:.3px;
+    margin:0 0 8px;
+  }
+  .sub{
+    color:var(--text-dim);
+    font-size:14px;
+    line-height:1.5;
+    margin:0 0 22px;
+  }
+
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.3px;
+    color:var(--text-dim);
+    margin:0 0 6px;
+  }
+  .field{margin-bottom:16px;}
+  input[type=text], input[type=tel], input[type=date], input[type=number], textarea{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    padding:13px 14px;
+    border-radius:12px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input::placeholder, textarea::placeholder{color:#7a6c5b;}
+  input:focus, textarea:focus{
+    border-color:var(--mustard);
+    box-shadow:0 0 0 3px rgba(232,169,59,0.15);
+  }
+  textarea{resize:vertical; min-height:90px; font-family:'Work Sans', sans-serif;}
+  .error{
+    color:var(--chili);
+    font-size:12px;
+    margin-top:6px;
+    display:none;
+  }
+  .error.show{display:block;}
+  .field.invalid input, .field.invalid textarea{border-color:var(--chili);}
+
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:15px 18px;
+    font-family:'Work Sans', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{
+    background:linear-gradient(180deg, var(--chili), #b8341f);
+    color:#fff8f2;
+    box-shadow:0 10px 24px -10px rgba(216,67,46,0.6);
+  }
+  .btn-primary:hover{box-shadow:0 12px 28px -8px rgba(216,67,46,0.75);}
+  .btn-primary:disabled{opacity:.4; cursor:not-allowed; box-shadow:none;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    margin-top:10px;
+  }
+  .btn-ghost:hover{color:var(--text); border-color:var(--mustard-dim);}
+
+  /* stars */
+  .stars{
+    display:flex;
+    gap:8px;
+    margin:6px 0 4px;
+  }
+  .star{
+    width:44px;
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    border-radius:10px;
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    transition:border-color .15s, background .15s;
+  }
+  .star svg{width:22px; height:22px; fill:none; stroke:var(--text-dim); stroke-width:1.6;}
+  .star.filled{background:rgba(232,169,59,0.12); border-color:var(--mustard);}
+  .star.filled svg{fill:var(--mustard); stroke:var(--mustard);}
+  .rating-caption{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:18px;
+    min-height:16px;
+  }
+
+  .order-field{display:flex; align-items:center; gap:10px;}
+  .order-field span{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--mustard);
+    font-size:15px;
+  }
+
+  /* reward options */
+  .reward-opt{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin-bottom:12px;
+    cursor:pointer;
+    background:var(--bg-2);
+    transition:border-color .15s, background .15s;
+  }
+  .reward-opt:hover{border-color:var(--mustard-dim);}
+  .reward-opt.selected{
+    border-color:var(--mustard);
+    background:rgba(232,169,59,0.08);
+  }
+  .reward-opt .icon{
+    width:42px; height:42px;
+    flex:none;
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface-2);
+    font-size:20px;
+  }
+  .reward-opt .txt strong{
+    display:block;
+    font-size:14.5px;
+    margin-bottom:2px;
+  }
+  .reward-opt .txt span{
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .reward-opt .tick{
+    margin-left:auto;
+    width:20px; height:20px;
+    border-radius:50%;
+    border:1.6px solid var(--line);
+    flex:none;
+  }
+  .reward-opt.selected .tick{
+    border-color:var(--mustard);
+    background:var(--mustard);
+    box-shadow:inset 0 0 0 3px var(--surface);
+  }
+
+  /* ticket */
+  .ticket{
+    position:relative;
+    background:var(--bg-2);
+    border:1px dashed var(--mustard-dim);
+    border-radius:14px;
+    padding:22px 18px;
+    text-align:center;
+    margin:20px 0 6px;
+  }
+  .ticket::before, .ticket::after{
+    content:'';
+    position:absolute;
+    top:50%;
+    width:20px; height:20px;
+    background:var(--surface);
+    border-radius:50%;
+    transform:translateY(-50%);
+  }
+  .ticket::before{left:-11px;}
+  .ticket::after{right:-11px;}
+  .ticket .label{
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:10px;
+  }
+  .ticket .code{
+    font-family:'JetBrains Mono', monospace;
+    font-size:28px;
+    font-weight:700;
+    letter-spacing:3px;
+    color:var(--mustard);
+  }
+  .ticket .desc{
+    font-size:13px;
+    color:var(--text-dim);
+    margin-top:10px;
+  }
+
+  /* final */
+  .final{text-align:center; padding:10px 0 4px;}
+  .final .flame{font-size:38px; margin-bottom:14px;}
+  .final h1{font-size:24px;}
+  .final .club{
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    color:var(--mustard);
+    letter-spacing:1px;
+    margin:14px 0 6px;
+  }
+
+  .foot-note{
+    text-align:center;
+    font-size:11px;
+    color:#5c5142;
+    margin-top:18px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .step.active{animation:none;}
+    .progress .seg::after{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <div class="brand-mark">8</div>
+    <div class="brand-name">Back<span>Burgers</span></div>
+  </div>
+
+  <div class="progress" id="progress">
+    <div class="seg" data-seg="1"></div>
+    <div class="seg" data-seg="2"></div>
+    <div class="seg" data-seg="3"></div>
+    <div class="seg" data-seg="4"></div>
+  </div>
+
+  <div class="card">
+
+    <!-- STEP 1: CUSTOMER INFO -->
+    <div class="step active" id="step1">
+      <p class="eyebrow">Step 1 · Your details</p>
+      <h1>Tell us who's eating.</h1>
+      <p class="sub">Takes 30 seconds. We use this to send your reward code.</p>
+
+      <div class="field" id="f-name">
+        <label for="name">Full name</label>
+        <input type="text" id="name" placeholder="e.g. Ahmed Hassan">
+        <div class="error">Please enter your name.</div>
+      </div>
+
+      <div class="field" id="f-phone">
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" placeholder="01xxxxxxxxx">
+        <div class="error">Please enter a valid phone number.</div>
+      </div>
+
+      <div class="field" id="f-dob">
+        <label for="dob">Date of birth</label>
+        <input type="date" id="dob">
+        <div class="error">Please enter your date of birth.</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="goStep2()">Continue</button>
+    </div>
+
+    <!-- STEP 2: REVIEW -->
+    <div class="step" id="step2">
+      <p class="eyebrow">Step 2 · Your review</p>
+      <h1>How was your order?</h1>
+      <p class="sub">Rate your experience — it helps the crew know what's working.</p>
+
+      <div class="field" id="f-order">
+        <label for="order">Order number</label>
+        <input type="text" id="order" placeholder="e.g. 4821">
+        <div class="error">Please enter your order number.</div>
+      </div>
+
+      <div class="field">
+        <label>Rating</label>
+        <div class="stars" id="stars">
+          <div class="star" data-v="1">★</div>
+          <div class="star" data-v="2">★</div>
+          <div class="star" data-v="3">★</div>
+          <div class="star" data-v="4">★</div>
+          <div class="star" data-v="5">★</div>
+        </div>
+        <div class="rating-caption" id="ratingCaption"></div>
+      </div>
+
+      <div class="field" id="f-notes" style="display:none;">
+        <label for="notes">What went wrong?</label>
+        <textarea id="notes" placeholder="Tell us more so we can fix it next time..."></textarea>
+        <div class="error">Please add a comment — it helps us improve.</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="goStep3()">Continue</button>
+      <button class="btn btn-ghost" onclick="goStep(1)">Back</button>
+    </div>
+
+    <!-- STEP 3: REWARDS -->
+    <div class="step" id="step3">
+      <p class="eyebrow">Step 3 · Pick your reward</p>
+      <h1>Choose your thank-you.</h1>
+      <p class="sub">One reward per visit. Show your code at the counter to claim it.</p>
+
+      <div id="rewardsList">
+        <div class="reward-opt" data-reward="Free tender piece">
+          <div class="icon">🍗</div>
+          <div class="txt"><strong>Free tender piece</strong><span>Added to your next order</span></div>
+          <div class="tick"></div>
+        </div>
+        <div class="reward-opt" data-reward="Cashback 25 LE">
+          <div class="icon">💵</div>
+          <div class="txt"><strong>Cashback 25 LE</strong><span>Off your next visit</span></div>
+          <div class="tick"></div>
+        </div>
+        <div class="reward-opt" data-reward="Draw: AirPods or PlayStation">
+          <div class="icon">🎧</div>
+          <div class="txt"><strong>Enter the draw</strong><span>AirPods or PlayStation</span></div>
+          <div class="tick"></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="claimBtn" disabled onclick="claimReward()">Claim reward</button>
+
+      <div class="ticket" id="ticket" style="display:none;">
+        <div class="label">Your code</div>
+        <div class="code" id="codeOut">— — — —</div>
+        <div class="desc">Show this code at the counter to collect your reward.</div>
+      </div>
+
+      <button class="btn btn-primary" id="doneBtn" style="display:none; margin-top:14px;" onclick="goStep(4)">Finish</button>
+    </div>
+
+    <!-- STEP 4: THANKS -->
+    <div class="step" id="step4">
+      <div class="final">
+        <div class="flame">🔥</div>
+        <h1>Thanks for your time.</h1>
+        <p class="sub" style="margin-bottom:0;">Your feedback keeps the grill honest.</p>
+        <div class="club">Welcome to 8Back Club</div>
+        <p class="sub">Keep an eye on your phone — reward reminders and new drops land there first.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="foot-note">8Back Burgers · your info stays with us, never shared.</p>
+</div>
+
+<script>
+  // ---------- CONFIG ----------
+  // Replace with your deployed Google Apps Script Web App URL
+  const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdb8vtyAAajRX18lZr88XNeD2YLk0QJIp4jD1fvpyo9n3GUl9JHvFkBFCORYqvle0_/exec";
+
+  let rating = 0;
+  let selectedReward = null;
+  let generatedCode = null;
+
+  function setProgress(step){
+    document.querySelectorAll('.seg').forEach(seg=>{
+      const n = parseInt(seg.dataset.seg);
+      seg.classList.remove('active','done');
+      if(n < step) seg.classList.add('done');
+      else if(n === step) seg.classList.add('active');
+    });
+  }
+
+  function goStep(n){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    document.getElementById('step'+n).classList.add('active');
+    setProgress(n);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function markInvalid(fieldId, invalid){
+    const el = document.getElementById(fieldId);
+    el.classList.toggle('invalid', invalid);
+    el.querySelector('.error').classList.toggle('show', invalid);
+  }
+
+  function goStep2(){
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const dob = document.getElementById('dob').value;
+
+    let ok = true;
+    if(name.length < 2){ markInvalid('f-name', true); ok = false; } else markInvalid('f-name', false);
+    if(!/^[0-9+ ]{8,15}$/.test(phone)){ markInvalid('f-phone', true); ok = false; } else markInvalid('f-phone', false);
+    if(!dob){ markInvalid('f-dob', true); ok = false; } else markInvalid('f-dob', false);
+
+    if(ok) goStep(2);
+  }
+
+  // stars
+  const starCaptions = {1:"Not great — please tell us why.",2:"Below expectations — please tell us why.",3:"It was okay.",4:"Good!",5:"Loved it!"};
+  document.querySelectorAll('.star').forEach(star=>{
+    star.addEventListener('click', ()=>{
+      rating = parseInt(star.dataset.v);
+      document.querySelectorAll('.star').forEach(s=>{
+        s.classList.toggle('filled', parseInt(s.dataset.v) <= rating);
+      });
+      document.getElementById('ratingCaption').textContent = starCaptions[rating] || '';
+      const notesField = document.getElementById('f-notes');
+      if(rating > 0 && rating < 3){
+        notesField.style.display = 'block';
+      } else {
+        notesField.style.display = 'none';
+        markInvalid('f-notes', false);
+      }
+    });
+  });
+
+  function goStep3(){
+    const order = document.getElementById('order').value.trim();
+    let ok = true;
+    if(order.length < 1){ markInvalid('f-order', true); ok = false; } else markInvalid('f-order', false);
+    if(rating === 0){ ok = false; document.getElementById('ratingCaption').textContent = 'Please select a rating.'; }
+    if(rating > 0 && rating < 3){
+      const notes = document.getElementById('notes').value.trim();
+      if(notes.length < 3){ markInvalid('f-notes', true); ok = false; } else markInvalid('f-notes', false);
+    }
+    if(ok) goStep(3);
+  }
+
+  // reward selection
+  document.querySelectorAll('.reward-opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      document.querySelectorAll('.reward-opt').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedReward = opt.dataset.reward;
+      document.getElementById('claimBtn').disabled = false;
+    });
+  });
+
+  function generateCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "8B-";
+    for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+    return code;
+  }
+
+  function claimReward(){
+    if(!selectedReward) return;
+    generatedCode = generateCode();
+    document.getElementById('codeOut').textContent = generatedCode;
+    document.getElementById('ticket').style.display = 'block';
+    document.getElementById('claimBtn').style.display = 'none';
+    document.querySelectorAll('.reward-opt').forEach(o=>o.style.pointerEvents='none');
+    document.getElementById('doneBtn').style.display = 'block';
+
+    submitToSheet();
+  }
+
+  function submitToSheet(){
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      birthdate: document.getElementById('dob').value,
+      rewardCode: generatedCode,
+      reward: selectedReward,
+      rating: String(rating),
+      notes: document.getElementById('notes') ? document.getElementById('notes').value.trim() : ''
+    };
+
+    if(SHEET_ENDPOINT.startsWith("REPLACE_WITH")){
+      console.warn("Set SHEET_ENDPOINT to your Apps Script Web App URL to save data.", payload);
+      return;
+    }
+
+    const body = new URLSearchParams(payload);
+    fetch(SHEET_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"application/x-www-form-urlencoded"},
+      body: body.toString()
+    }).catch(err=>console.error("Sheet submit failed:", err));
+  }
+</script>
+</body>
+</html>
